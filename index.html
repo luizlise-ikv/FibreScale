@@ -762,7 +762,7 @@ h1 #mode-chip[hidden] { display: none; }
 
 <section id="sources" role="tabpanel" hidden aria-label="Sources and evidence"></section>
 
-<footer>Voigt notation with engineering shear strains throughout. Short and long fibres: Mori–Tanaka / Tandon–Weng, Lielens, self-consistent, dilute Eshelby, Halpin–Tsai, Cox, Voigt, Reuss, Mori–Tanaka with length classes and three neural networks. Continuous fibres: Chamis, Halpin–Tsai, Mori–Tanaka, classical laminate theory, maximum stress, Tsai–Wu and Hashin. Orientation averaging after Advani &amp; Tucker. Thermal: Hatta–Taya, Levin, Schapery. Public version: no in-house test data or trained networks; presets are illustrative.<br>Institut für Kunststoffverarbeitung (IKV) in Industrie und Handwerk an der RWTH Aachen.</footer>
+<footer>Voigt notation with engineering shear strains throughout. Short and long fibres: Mori–Tanaka / Tandon–Weng, Lielens, self-consistent, dilute Eshelby, Halpin–Tsai, Cox, Voigt, Reuss, Mori–Tanaka with length classes and three neural networks. Continuous fibres: Chamis, Halpin–Tsai, Mori–Tanaka, classical laminate theory, maximum stress, Tsai–Wu and Hashin. Orientation averaging after Advani &amp; Tucker. Thermal: Hatta–Taya, Levin, Schapery. Public version: no in-house test data or trained networks; presets are illustrative. Only steps and options validated against measurements are included (December 2026).<br>Institut für Kunststoffverarbeitung (IKV) in Industrie und Handwerk an der RWTH Aachen.</footer>
 </div></main>
 <script>
 /* Multi-scale mechanics engine. Voigt order [11,22,33,23,13,12], engineering shear strains.
@@ -1944,7 +1944,7 @@ Object.assign(PROFILES, {
   lft_d: { group: 'Long fibre (illustrative)', name: 'Compression-moulded LFT-D plate, 3 mm · near planar · 5 layers', make: () => eq(3, [[0.58, 0.39], [0.55, 0.42], [0.52, 0.45], [0.55, 0.42], [0.58, 0.39]]) } });
 S.fld = { type: 'weibull', a: 2.2, b: 1.3, hist: '', tau: 12 };
 const FLD_MODEL = { id: 'mt-fld', name: 'Mori–Tanaka, length classes', cls: 'Mean-field (Eshelby)', note: 'One aligned inclusion family per length class of the measured or fitted length distribution (Benveniste form). The standard model for long fibres.' };
-const modelsNow = () => (S.mode === 'long' ? [FLD_MODEL].concat(M.ALL_MODELS) : M.ALL_MODELS);
+const modelsNow = () => (S.mode === 'long' ? [FLD_MODEL].concat(M.ALL_MODELS.filter(m => m.id === 'mt')) : M.ALL_MODELS);
 MCOL['mt-fld'] = ['--s1', ''];
 function fldDist() { const f = S.fld; return (f.type === 'hist' && M.histClasses(f.hist)) || M.weibullClasses(f.a, f.b, 16); }
 function renderFld() { const D = R.fld, f = S.fibre, lc = M.criticalLength(f.su, f.d, S.fail.tau) / 1000, above = M.volumeAbove(D, lc);
@@ -1996,7 +1996,7 @@ function renderStart() { if ($('#start-page').dataset.ready) return; $('#start-p
   $('#start-page').innerHTML = `<div class="hero"><h2>Which fibres are in your part?</h2><p>Pick the fibre architecture. Each one has its own route from fibre and matrix to the FE material card, with the steps and models that suit it.</p></div>
     <div class="modes">${order.map(m => { const d = MODES[m]; return `<button type="button" class="modecard" data-pick="${m}" id="pick-${m}"><span class="mtag">${esc(d.tag)}</span>${microSvg(m)}<span class="mname">${d.name}</span><span class="mfacts"><span><b>Length</b>${esc(d.len)}</span><span><b>Aspect ratio</b>${esc(d.ar)}</span><span><b>Typical materials</b>${esc(d.mats)}</span></span><span class="mgo">Open the ${d.name.toLowerCase()} route →</span></button>`; }).join('')}</div>
     <div class="card"><h2>Where the three types sit <small>fibre length in the finished part, logarithmic scale</small></h2><div class="scroll">${scaleSvg()}</div></div>
-    <div class="card"><h2>What changes between the routes</h2><div class="scroll"><table class="cmp"><thead><tr><th></th>${order.map(m => `<th>${MODES[m].name}</th>`).join('')}</tr></thead><tbody>${[['Processes', 'proc'], ['Fibre orientation', 'orient'], ['Micro → meso', 'micro'], ['Macro output', 'macro'], ['Non-linear and failure', 'fail']].map(r => `<tr><th>${r[0]}</th>${order.map(m => `<td>${esc(MODES[m][r[1]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; }
+    <div class="card"><h2>What changes between the routes</h2><div class="scroll"><table class="cmp"><thead><tr><th></th>${order.map(m => `<th>${MODES[m].name}</th>`).join('')}</tr></thead><tbody>${[['Processes', 'proc'], ['Fibre orientation', 'orient'], ['Micro → meso', 'micro'], ['Macro output', 'macro']].map(r => `<tr><th>${r[0]}</th>${order.map(m => `<td>${esc(MODES[m][r[1]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; }
 
 /* ===================== continuous fibres ===================== */
 const CMAT = { epoxy: { name: 'Epoxy (aerospace grade)', E: 3500, nu: 0.35, rho: 1.20 }, pa6d: { name: 'PA6, dry', E: 3000, nu: 0.39, rho: 1.14 }, pp: { name: 'PP homopolymer', E: 1500, nu: 0.40, rho: 0.905 }, peek: { name: 'PEEK', E: 3700, nu: 0.40, rho: 1.30 }, pps: { name: 'PPS', E: 3800, nu: 0.37, rho: 1.35 }, vinyl: { name: 'Vinyl ester', E: 3300, nu: 0.35, rho: 1.12 } };
@@ -2350,6 +2350,30 @@ document.addEventListener('click', ev => { const c = ev.target.closest('.dbc'); 
   d.hidden = false; d.innerHTML = `<b>${esc(STLAB[p.st])}</b> · ${esc(s.who)}: ${esc(s.what)} ${s.date ? '(' + esc(s.date) + ')' : ''}${p.q ? `<br>Quote: “${esc(p.q)}”` : ''}${p.how ? `<br>Conversion: ${esc(p.how)}` : ''}${p.why ? `<br>Not used: ${esc(p.why)}` : ''}${p.note ? `<br>${esc(p.note)}` : ''}${s.url ? `<br><a href="${s.url}" target="_blank" rel="noopener">Open the document</a>` : ''}`; });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('dbc')) ev.target.click(); });
 const _go6 = go; go = function (id) { _go6(id); if (id === 'sources') renderSources(); };
+
+/* ===== public version: validated steps only ===== */
+{
+  const keepS = ['constituents', 'homogenisation', 'orientation', 'results'], keepC = ['c-constituents', 'c-ply', 'c-layup', 'c-laminate'];
+  const trim = (arr, keep) => { const k = arr.filter(t => keep.includes(t[0])).map((t, i) => [t[0], t[1], (i + 1) + ' · ' + t[2].split(' · ')[1]]); arr.length = 0; k.forEach(t => arr.push(t)); };
+  trim(TABSETS.short, keepS); trim(TABSETS.continuous, keepC); if (TABSETS.long !== TABSETS.short) trim(TABSETS.long, keepS);
+  const P = ['start'].concat(keepS, keepC); PANELS.length = 0; P.forEach(p => PANELS.push(p));
+  const only = (arr, ids) => { const k = arr.filter(m => ids.includes(m.id)); arr.length = 0; k.forEach(m => arr.push(m)); };
+  only(M.ALL_MODELS, ['mt', 'lielens', 'ht']); only(M.CLOSURES, ['orf']); only(M.AVERAGING2, ['voigt']); only(M.CONT_MODELS, ['chamis', 'mt']);
+  S.closure = 'orf'; S.scheme = 'voigt'; if (!['chamis', 'mt'].includes(S.c.model)) S.c.model = 'chamis';
+  const _ap = applyPreset; applyPreset = function (k) { _ap(k); S.matrix.beh = 'el'; if (!['mt', 'lielens', 'ht', 'mt-fld'].includes(S.model)) S.model = S.mode === 'long' ? 'mt-fld' : 'mt'; };
+  const VAL = {
+    short: 'Validated against measurements: with fibre orientation measured by µ-CT and a measured fibre length (l/d = 20), the predicted modulus of a PBT-GF30 plate was within −1 … +5 % of the tensile test (Mori–Tanaka, Lielens, Halpin–Tsai). With orientation taken from a Moldflow simulation it was 10–16 % too low: use measured orientation where you can.',
+    long: 'Validated against published PNNL/ORNL measurements on injection-moulded long glass fibre in PP and PA66 (measured length distribution and orientation): 5 of 6 moduli within ±10 %, but the cross-flow modulus of the PA66 plaque was 21.6 % too low. Glass fibres only; the presets here are illustrative values, not the validation cases.',
+    ply: 'Validated against NCAMP measurements (Hexcel 8552 with AS4 and IM7): E₁ and E₂ within ±7 % with both models; G₁₂ only with Mori–Tanaka (+9 %, Chamis +23 %); ν₁₂ of AS4 −14 % (the resin Poisson ratio is assumed). The presets use illustrative ply strengths that are not used here.',
+    lam: 'Validated against NCAMP measurements: laminate theory reproduces all 16 measured laminate moduli (AS4 and IM7 with 8552; 25/50/25, 10/80/10, 50/40/10 and cross-ply; tension and compression) within ±6 %.' };
+  const note = (sec, key) => { const s = document.getElementById(sec); if (!s) return; let p = s.querySelector(':scope > p.valnote'); if (!p) { p = document.createElement('p'); p.className = 'lead valnote'; s.prepend(p); } p.textContent = VAL[key]; };
+  const _go = go; go = function (id) { const tabs = (TABSETS[S.mode] || TABSETS.short).map(t => t[0]); if (id !== 'start' && !tabs.includes(id)) id = tabs[0];
+    _go(id); if (id === 'start') return; const k = S.mode === 'continuous' ? (id === 'c-ply' || id === 'c-constituents' ? 'ply' : 'lam') : S.mode; note(id, k); };
+  ['#sch-table', '#clos-table'].forEach(q => { const e = $(q); if (e) e.closest('.card').hidden = true; });
+  const lc = $('#lf-check'); if (lc) { const c = lc.closest('.card'); c.removeAttribute('data-mode'); c.hidden = true; c.dataset.off = '1'; }
+  const mb = $('#mbeh-el'); if (mb) (mb.closest('.f') || mb.closest('.seg') || mb.parentElement).hidden = true;
+}
+
 init(); syncFailInputs();
 /* ===================== v6: start-page illustrations (3D representative volume elements) =====================
    Dimetric projection, painter's order by depth, shaded cylinders (shadow, body, highlight, end caps),
